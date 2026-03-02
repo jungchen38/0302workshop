@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPA 即時評核工作坊</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .aurora-header {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 40%, #5eead4 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .aurora-header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 15s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .toggle-tag.active {
+            background-color: #0d9488;
+            color: white;
+            border-color: #0d9488;
+            box-shadow: 0 4px 6px -1px rgba(13, 148, 136, 0.3);
+        }
+
+        .level-card.selected {
+            border-color: #0d9488;
+            box-shadow: inset 0 0 0 2px #0d9488;
+            transform: translateY(-2px);
+        }
+
+        .level-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <!-- Header Section -->
+    <header class="aurora-header pt-12 pb-20 px-6 text-center text-white">
+        <div class="relative z-10">
+            <h1 class="text-2xl font-bold tracking-tight mb-2">住院病患照護與衛教</h1>
+            <p class="text-teal-50 opacity-90 text-sm tracking-widest uppercase">EPA 形成性評量即時紀錄</p>
+        </div>
+    </header>
+
+    <!-- Main Form Container -->
+    <main class="max-w-xl mx-auto -mt-12 px-4 pb-20 space-y-6">
+        
+        <!-- 1. 評核教師 -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-user-md text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">評核教師</h2>
+            </div>
+            <select id="evaluator" class="w-full p-4 bg-white/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 appearance-none">
+                <option value="" disabled selected>請選擇指導醫師</option>
+                <option value="林宏偉">林宏偉 醫師</option>
+                <option value="陳映璇">陳映璇 醫師</option>
+                <option value="張博森">張博森 醫師</option>
+                <option value="葉曉菁">葉曉菁 醫師</option>
+            </select>
+        </section>
+
+        <!-- 2. 學員姓名 -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-graduation-cap text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">受評學員</h2>
+            </div>
+            <select id="student" class="w-full p-4 bg-white/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 appearance-none">
+                <option value="" disabled selected>請選擇受評學員</option>
+                <option value="王小明">王小明 (PGY1)</option>
+                <option value="李美玲">李美玲 (Intern)</option>
+                <option value="周杰恩">周杰恩 (PGY2)</option>
+                <option value="林子涵">林子涵 (R1)</option>
+                <option value="高志成">高志成 (Intern)</option>
+            </select>
+        </section>
+
+        <!-- 3. 評核日期 -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-calendar-check text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">評核日期</h2>
+            </div>
+            <input type="date" id="evalDate" class="w-full p-4 bg-white/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </section>
+
+        <!-- 4. 核心能力展現 (多選) -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-tags text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">核心能力展現 (可多選)</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">病人照護(PC)</button>
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">醫學知識(MK)</button>
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">人際溝通技巧(ICS)</button>
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">專業素養(P)</button>
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">工作中學習成長(PBLI)</button>
+                <button type="button" onclick="toggleTag(this)" class="toggle-tag px-4 py-2 border border-slate-200 rounded-full text-sm font-medium hover:bg-slate-50 transition-all">制度下臨床工作(SBP)</button>
+            </div>
+        </section>
+
+        <!-- 5. 信賴等級評估 (單選) -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-chart-line text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">信賴等級評估 (EPA Level)</h2>
+            </div>
+            <div class="space-y-3">
+                <button onclick="selectLevel(this, 1)" class="level-card w-full p-4 rounded-2xl bg-teal-50 border border-teal-100 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-teal-900">Level 1 <span class="ml-2 font-normal opacity-70">(只看不做)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-300 flex items-center justify-center group-hover:border-teal-500"></div>
+                </button>
+                <button onclick="selectLevel(this, 2)" class="level-card w-full p-4 rounded-2xl bg-teal-100 border border-teal-200 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-teal-900">Level 2a <span class="ml-2 font-normal opacity-70">(直接監督，逐步協助)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-400 flex items-center justify-center"></div>
+                </button>
+                <button onclick="selectLevel(this, 3)" class="level-card w-full p-4 rounded-2xl bg-teal-200 border border-teal-300 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-teal-900">Level 2b <span class="ml-2 font-normal opacity-70">(直接監督，必要時協助)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-500 flex items-center justify-center"></div>
+                </button>
+                <button onclick="selectLevel(this, 4)" class="level-card w-full p-4 rounded-2xl bg-teal-300 border border-teal-400 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-teal-900">Level 3a <span class="ml-2 font-normal opacity-70">(間接監督，事後逐項確認)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-600 flex items-center justify-center"></div>
+                </button>
+                <button onclick="selectLevel(this, 5)" class="level-card w-full p-4 rounded-2xl bg-teal-400 border border-teal-500 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-teal-900">Level 3b <span class="ml-2 font-normal opacity-70">(間接監督，事後重點確認)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-700 flex items-center justify-center"></div>
+                </button>
+                <button onclick="selectLevel(this, 6)" class="level-card w-full p-4 rounded-2xl bg-teal-500 border border-teal-600 flex justify-between items-center group">
+                    <span class="text-sm font-semibold text-white">Level 3c <span class="ml-2 font-normal opacity-90">(間接監督，必要時確認)</span></span>
+                    <div class="w-5 h-5 rounded-full border-2 border-teal-200 flex items-center justify-center"></div>
+                </button>
+                <button onclick="selectLevel(this, 7)" class="level-card w-full p-4 rounded-2xl bg-teal-600 border border-teal-700 flex justify-between items-center group">
+                    <span class="text-sm font-bold text-white uppercase tracking-wider">Level 4 (獨立執行)</span>
+                    <div class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center"></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. 教學回饋與輔導 -->
+        <section class="glass-panel p-6 rounded-3xl shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                    <i class="fas fa-comment-dots text-sm"></i>
+                </div>
+                <h2 class="font-bold text-teal-900">教學回饋與輔導</h2>
+            </div>
+            
+            <!-- 快速回饋標籤 -->
+            <div class="flex flex-wrap gap-2 mb-4">
+                <button onclick="quickFeed('能主動釐清病史')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 border border-slate-200 transition-colors">能主動釐清病史</button>
+                <button onclick="quickFeed('衛教語氣需更具同理心')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 border border-slate-200 transition-colors">衛教語氣需更具同理心</button>
+                <button onclick="quickFeed('能掌握照護重點')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 border border-slate-200 transition-colors">能掌握照護重點</button>
+            </div>
+
+            <textarea id="feedback" rows="4" class="w-full p-4 bg-white/50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none text-sm leading-relaxed" placeholder="請輸入對學員的具體建議..."></textarea>
+        </section>
+
+        <!-- Final Submit -->
+        <button id="submitBtn" onclick="submitEvaluation()" class="w-full py-5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg rounded-3xl shadow-2xl transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3">
+            <span id="btnText">確認提交並送入 CCC 系統</span>
+            <div id="btnSpinner" class="spinner"></div>
+        </button>
+
+    </main>
+
+    <!-- Success Feedback Overlay -->
+    <div id="successOverlay" class="fixed inset-0 bg-teal-900/90 flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white p-8 rounded-3xl text-center max-w-xs mx-auto shadow-2xl">
+            <div class="w-20 h-20 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <i class="fas fa-check text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">提交成功</h3>
+            <p class="text-slate-500 text-sm">數據已結構化存儲至「32統計」分頁，感謝老師！</p>
+            <button onclick="resetForm()" class="mt-6 w-full py-3 bg-teal-600 text-white rounded-xl font-bold">繼續下一筆評核</button>
+        </div>
+    </div>
+
+    <script>
+        // *** 已更新為您的專屬網址 ***
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbySbJKzGCP43OczCu7o_5XRWzPTemOgL_swAZlLiZ8ZSTtmmeJ8qtL-Eg0UfOhfGNN1/exec";
+
+        // Set Default Date to Today
+        document.getElementById('evalDate').valueAsDate = new Date();
+
+        // 核心能力標籤切換 (多選)
+        function toggleTag(btn) {
+            btn.classList.toggle('active');
+        }
+
+        // 信賴等級選擇 (單選)
+        let selectedLevel = null;
+        function selectLevel(btn, value) {
+            const cards = document.querySelectorAll('.level-card');
+            cards.forEach(card => {
+                card.classList.remove('selected');
+                const radio = card.querySelector('div');
+                radio.innerHTML = '';
+                radio.classList.remove('bg-teal-600', 'bg-white', 'border-white');
+            });
+            
+            btn.classList.add('selected');
+            selectedLevel = value;
+
+            const radio = btn.querySelector('div');
+            radio.innerHTML = '<i class="fas fa-check text-[10px] text-white"></i>';
+            radio.classList.add('bg-teal-600');
+            
+            if (value >= 6) {
+                radio.innerHTML = '<i class="fas fa-check text-[10px] text-teal-600"></i>';
+                radio.classList.add('bg-white', 'border-white');
+            }
+        }
+
+        // 快速回饋填充
+        function quickFeed(text) {
+            const textarea = document.getElementById('feedback');
+            if (textarea.value.trim() === "") {
+                textarea.value = text;
+            } else {
+                textarea.value += "、" + text;
+            }
+            textarea.focus();
+        }
+
+        // 提交評核
+        async function submitEvaluation() {
+            const teacher = document.getElementById('evaluator').value;
+            const student = document.getElementById('student').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+
+            if (!teacher || !student || !selectedLevel) {
+                alert("⚠️ 請完整填寫教師、學員及信賴等級！");
+                return;
+            }
+
+            const payload = {
+                teacher: teacher,
+                student: student,
+                date: document.getElementById('evalDate').value,
+                competencies: Array.from(document.querySelectorAll('.toggle-tag.active')).map(b => b.innerText),
+                epa_level: selectedLevel,
+                feedback: document.getElementById('feedback').value
+            };
+
+            // UI Loading State
+            submitBtn.disabled = true;
+            btnText.innerText = "資料傳輸中...";
+            btnSpinner.style.display = "block";
+
+            try {
+                // 使用 fetch API 傳送資料
+                await fetch(GAS_WEB_APP_URL, {
+                    method: "POST",
+                    mode: "no-cors", // GAS 必須使用 no-cors 模式
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                // 顯示成功介面
+                const overlay = document.getElementById('successOverlay');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                overlay.classList.add('opacity-100', 'pointer-events-auto');
+
+            } catch (error) {
+                console.error("Submission failed:", error);
+                alert("傳輸發生錯誤，請檢查網路連線或確定 GAS 已經『部署』為『所有人』可存取。");
+            } finally {
+                submitBtn.disabled = false;
+                btnText.innerText = "確認提交並送入 CCC 系統";
+                btnSpinner.style.display = "none";
+            }
+        }
+
+        function resetForm() {
+            const overlay = document.getElementById('successOverlay');
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            overlay.classList.remove('opacity-100', 'pointer-events-auto');
+            
+            // 重置欄位
+            document.querySelectorAll('.toggle-tag').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.level-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById('feedback').value = "";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
